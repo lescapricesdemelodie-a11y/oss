@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OSS, on se suit</title>
+<meta name="description" content="Les voitures du groupe sur une même carte, et un point de rendez-vous pour se retrouver.">
+<meta property="og:title" content="OSS, on se suit">
+<meta property="og:description" content="Rejoins les voitures de ton groupe, sur Android ou iPhone.">
+<meta property="og:image" content="https://lescapricesdemelodie-a11y.github.io/oss/icone.png">
+<link rel="icon" href="icone.png">
+<style>
+@font-face { font-family: Karla; font-weight: 200 800; src: url(karla.woff2) format('woff2'); font-display: swap; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 500 17px/1.5 Karla, system-ui, sans-serif; color: #46302B; background: repeating-linear-gradient(#F0D5AE66 0 1px, transparent 1px 22px), repeating-linear-gradient(90deg, #F0D5AE66 0 1px, transparent 1px 22px), #FFF3DE; min-height: 100vh; }
+main { max-width: 480px; margin: 0 auto; padding: 32px 18px; display: flex; flex-direction: column; gap: 20px; }
+h1, h2, p, ol { margin: 0; } h1 img { display: block; } h2 { font-size: 19px; }
+.get { display: block; text-align: center; padding: 15px; border: 1.5px solid #46302B; border-radius: 7px; background: #C54E2E; color: #FFFDF6; font-weight: 700; font-size: 18px; text-decoration: none; }
+section { background: #FFFDF6; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+ol { padding-left: 22px; } li + li { margin-top: 8px; }
+section[hidden] { display: none; }
+.code { font-size: 30px; font-weight: 700; letter-spacing: .06em; color: #C54E2E; text-align: center; }
+.second { font: inherit; font-weight: 700; color: inherit; background: #FFFDF6; border: 1.5px solid #46302B; border-radius: 7px; padding: 12px; }
+.soft { color: #6E5348; font-size: 15px; }
+:focus-visible { outline: 3px solid #2C6E7A; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main>
+<h1><img src="oss.png" alt="OSS, on se suit" width="170" height="121"></h1>
+<p>Les voitures du groupe sur une même carte, et un point de rendez-vous pour se retrouver.</p>
+<section id="invite" hidden>
+<h2>Ton code pour rejoindre le voyage</h2>
+<p class="code" id="code"></p>
+<button class="second" id="copy" type="button">Copier le code</button>
+</section>
+<section class="android">
+<h2>Sur Android</h2>
+<a class="get" href="OSS.apk" download>Télécharger l’app</a>
+<ol>
+<li>Ouvre le fichier téléchargé, OSS.apk.</li>
+<li>L’app ne vient pas du Play Store : si le téléphone le demande, autorise ton navigateur à installer des apps.</li>
+<li>Ouvre OSS, appuie sur « Rejoindre avec un code » et colle le code.</li>
+</ol>
+<p class="soft">Si OSS est déjà installée, la nouvelle version se met par-dessus, sans perdre tes voyages.</p>
+</section>
+<section class="iphone">
+<h2>Sur iPhone</h2>
+<a class="get" id="open" href="app/">Ouvrir OSS</a>
+<p><strong>Garde OSS ouverte et l’écran allumé pendant le trajet.</strong> Si tu passes à une autre app ou verrouilles l’iPhone, le groupe ne te voit plus avancer.</p>
+<p class="soft">Rien à installer : OSS s’ouvre dans Safari. Accepte l’accès à ta position quand il te le demande.</p>
+</section>
+</main>
+<script>
+const ua = navigator.userAgent;
+const show = /Android/.test(ua) ? 'android' : /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? 'iphone' : '';
+if (show) document.querySelector(show === 'android' ? '.iphone' : '.android').hidden = true;
+function read() {
+  const code = location.hash.slice(1).toUpperCase().replace(/-/g, '');
+  const ok = /^[A-HJ-NP-Z2-9]{10}$/.test(code);
+  document.getElementById('invite').hidden = !ok || show === 'iphone';
+  document.getElementById('code').textContent = ok ? code.slice(0, 5) + '-' + code.slice(5) : '';
+  document.getElementById('open').href = 'app/' + (ok ? '#' + code : '');
+}
+read();
+addEventListener('hashchange', read);
+document.getElementById('copy').onclick = async (e) => {
+  try { await navigator.clipboard.writeText(document.getElementById('code').textContent); e.target.textContent = 'Code copié'; } catch { getSelection().selectAllChildren(document.getElementById('code')); }
+};
+</script>
+</body>
+</html>
